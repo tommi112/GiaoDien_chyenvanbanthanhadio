@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Text to Speech App</title>
+    <style>
+      body {
+        font-family: "Segoe UI", sans-serif;
+        background: linear-gradient(135deg, #74ebd5 0%, #acb6e5 100%);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+      }
+      .container {
+        background: white;
+        padding: 40px;
+        border-radius: 12px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        text-align: center;
+        width: 520px;
+      }
+      h1 {
+        color: #333;
+        margin-bottom: 20px;
+      }
+      textarea,
+      select,
+      input[type="range"] {
+        width: 90%;
+        padding: 12px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-size: 16px;
+      }
+      input[type="range"] {
+        padding: 0;
+      }
+      button {
+        background: #4caf50;
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: background 0.3s;
+      }
+      button:hover {
+        background: #45a049;
+      }
+      audio {
+        margin-top: 20px;
+        width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>🎤 Text to Speech</h1>
+      <textarea id="text" rows="5" placeholder="Nhập nội dung..."></textarea>
+      <br />
+      <select id="lang">
+        <option value="vi">Tiếng Việt</option>
+        <option value="en">English</option>
+      </select>
+      <br />
+      <label for="speed">Tốc độ đọc: <span id="speedValue">1.0</span>x</label>
+      <input
+        type="range"
+        id="speed"
+        min="0.5"
+        max="2"
+        step="0.1"
+        value="1.0"
+        oninput="document.getElementById('speedValue').innerText = this.value"
+      />
+      <br />
+      <button onclick="convert()">Chuyển thành giọng nói</button>
+      <audio id="player" controls></audio>
+    </div>
+
+    <script>
+      async function convert() {
+        const text = document.getElementById("text").value;
+        const lang = document.getElementById("lang").value;
+        const speed = document.getElementById("speed").value;
+        const res = await fetch(
+          "https://chuyenchuthanhaudio.onrender.com/tts",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: text, lang: lang, speed: speed }),
+          },
+        );
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const player = document.getElementById("player");
+        player.src = url;
+        player.play();
+      }
+    </script>
+  </body>
+</html>
