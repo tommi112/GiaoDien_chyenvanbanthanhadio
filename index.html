@@ -87,11 +87,17 @@
         const text = document.getElementById("text").value;
         const lang = document.getElementById("lang").value;
         const speed = document.getElementById("speed").value;
-        const res = await fetch("https://chuyenchuthanhaudio.onrender.com", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: text, lang: lang, speed: speed }),
-        });
+
+        // Gọi đúng endpoint /tts của backend Flask trên Render
+        const res = await fetch(
+          "https://chuyenchuthanhaudio.onrender.com/tts",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: text, lang: lang, speed: speed }),
+          },
+        );
+
         const blob = await res.blob();
         const url = URL.createObjectURL(blob);
         const player = document.getElementById("player");
