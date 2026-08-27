@@ -55,6 +55,13 @@
         margin-top: 20px;
         width: 100%;
       }
+      a#download {
+        display: none;
+        margin-top: 15px;
+        text-decoration: none;
+        color: #4caf50;
+        font-weight: bold;
+      }
     </style>
   </head>
   <body>
@@ -65,6 +72,11 @@
       <select id="lang">
         <option value="vi">Tiếng Việt</option>
         <option value="en">English</option>
+      </select>
+      <br />
+      <select id="voice">
+        <option value="male">Nam</option>
+        <option value="female">Nữ</option>
       </select>
       <br />
       <label for="speed">Tốc độ đọc: <span id="speedValue">1.0</span>x</label>
@@ -80,6 +92,8 @@
       <br />
       <button onclick="convert()">Chuyển thành giọng nói</button>
       <audio id="player" controls></audio>
+      <br />
+      <a id="download">⬇️ Tải xuống MP3</a>
     </div>
 
     <script>
@@ -87,22 +101,25 @@
         const text = document.getElementById("text").value;
         const lang = document.getElementById("lang").value;
         const speed = document.getElementById("speed").value;
+        const voice = document.getElementById("voice").value;
 
-        // Gọi đúng endpoint /tts của backend Flask trên Render
-        const res = await fetch(
-          "https://chuyenchuthanhaudio.onrender.com/tts",
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text: text, lang: lang, speed: speed }),
-          },
-        );
+        const res = await fetch("https://chuyenchuthanhaudio.onrender.com/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: text, lang: lang, speed: speed, voice: voice }),
+        });
 
         const blob = await res.blob();
         const url = URL.createObjectURL(blob);
+
         const player = document.getElementById("player");
         player.src = url;
         player.play();
+
+        const downloadLink = document.getElementById("download");
+        downloadLink.href = url;
+        downloadLink.download = "speech.mp3";
+        downloadLink.style.display = "inline-block";
       }
     </script>
   </body>
